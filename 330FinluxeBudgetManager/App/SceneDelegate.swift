@@ -3,25 +3,15 @@ import SwiftUI
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
+    private var setupResolver: SetupResolver?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = (scene as? UIWindowScene) else { return }
-
         configureChrome()
-
-        let window = UIWindow(windowScene: windowScene)
-        window.backgroundColor = UIColor(red: 0.06, green: 0.09, blue: 0.16, alpha: 1)
-
-        let root = ClearHostingController(rootView: ContentView())
-        root.view.backgroundColor = .clear
-        root.view.isOpaque = false
-
-        window.rootViewController = root
-        window.overrideUserInterfaceStyle = .dark
-        window.makeKeyAndVisible()
-        self.window = window
-
-        installKeyboardDismissGesture(on: window)
+        window = UIWindow(windowScene: windowScene)
+        setupResolver = SetupResolver(window: window)
+        window?.rootViewController = setupResolver?.resolveEntryViewController()
+        window?.makeKeyAndVisible()
     }
 
     private func configureChrome() {
@@ -41,14 +31,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         UITableView.appearance().backgroundColor = .clear
         UICollectionView.appearance().backgroundColor = .clear
         UIScrollView.appearance().backgroundColor = .clear
-    }
-
-    private func installKeyboardDismissGesture(on window: UIWindow?) {
-        guard let window else { return }
-        let tap = UITapGestureRecognizer(target: window, action: #selector(UIView.endEditing))
-        tap.cancelsTouchesInView = false
-        tap.requiresExclusiveTouchType = false
-        window.addGestureRecognizer(tap)
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {}
